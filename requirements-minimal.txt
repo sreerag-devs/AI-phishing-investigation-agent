@@ -1,0 +1,25 @@
+# AI Phishing Investigation and Response Agent
+# Minimal Requirements (No ML component)
+
+# Core web framework
+streamlit==1.29.0
+
+# Data processing
+pandas==2.1.4
+numpy==1.26.2
+
+# Text processing and URL parsing
+beautifulsoup4==4.12.2
+tldextract==5.1.1
+
+# Visualization
+plotly==5.18.0
+
+# Utilities
+python-dotenv==1.0.0
+
+# Optional: OpenAI for enhanced explanations (not required)
+# openai==1.6.1
+
+# Note: scikit-learn removed - ML classifier is optional
+# The agent works perfectly with rule-based detection only

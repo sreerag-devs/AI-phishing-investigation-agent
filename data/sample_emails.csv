@@ -1,0 +1,263 @@
+email_id,email_text,sender,subject,label,category
+1,"Dear Valued Customer,
+
+Your PayPal account has been temporarily suspended due to unusual activity detected on November 18, 2026.
+
+You must verify your identity within 24 hours or your account will be permanently closed.
+
+Click here to verify now: http://paypal-secure-verify.tk/login
+
+Failure to act immediately will result in permanent account closure and loss of funds.
+
+PayPal Security Team",security@paypal-notify.tk,URGENT: Verify Your Account Now,1,phishing
+2,"Hi Sarah,
+
+Thanks for reaching out about the project timeline. I've reviewed the requirements and think we can deliver by end of December.
+
+Let's schedule a call next week to discuss the implementation details. Tuesday afternoon works well for me.
+
+Best regards,
+Mike",mike.johnson@techcorp.com,Re: Project Timeline Discussion,0,legitimate
+3,"CONGRATULATIONS!!!
+
+You have been selected as the WINNER of our annual prize draw! You've won $50000 in cash!!!
+
+To claim your prize, you need to verify your identity and provide your bank account details for the transfer.
+
+Click here NOW: http://prize-claim.xyz/winner?id=12345
+
+This offer expires in 48 HOURS! Don't miss out!
+
+Claims Department",winner@notification-center.info,YOU WON $50000 - CLAIM NOW!!!,1,phishing
+4,"Hello,
+
+Your recent order #A2847-9163 has been shipped and is expected to arrive on November 22, 2026.
+
+Track your package: https://www.amazon.com/track/A2847-9163
+
+Items in this shipment:
+- Wireless Mouse (Qty: 1)
+- USB-C Cable (Qty: 2)
+
+Thank you for shopping with Amazon.
+
+Amazon Shipping Team",shipping-confirmation@amazon.com,Your Amazon.com order has shipped,0,legitimate
+5,"Dear User,
+
+We have detected suspicious login activity on your Microsoft account from an unrecognized device in Russia.
+
+Your account will be BLOCKED in 2 hours unless you confirm this was you.
+
+Verify your identity immediately: http://microsoft-security-verify.com/account
+
+Enter your email and password to confirm your identity.
+
+If you don't act now, you will lose access to all your files and emails PERMANENTLY.
+
+Microsoft Security",security-alert@microsoft-support.online,URGENT: Suspicious Activity Detected,1,phishing
+6,"Hi Team,
+
+Reminder that our weekly standup meeting has been moved to Thursday at 10am instead of Tuesday.
+
+Please update your calendars accordingly.
+
+Zoom link: https://zoom.us/j/8472946201
+
+See you there!
+
+Jennifer",jennifer.lee@company.com,Meeting Time Change - Thursday 10am,0,legitimate
+7,"Dear Customer,
+
+Your Netflix subscription payment has failed and your account has been suspended.
+
+Update your payment information within 24 hours to restore access: http://netflix-billing-update.tk/payment
+
+Click here to update: http://netflix-account-restore.tk/update?user=928374
+
+Failure to update will result in permanent account deletion.
+
+Netflix Billing Team",billing@netflix-accounts.info,Payment Failed - Action Required,1,phishing
+8,"Hello,
+
+This is a reminder that your dentist appointment is scheduled for:
+
+Date: November 25, 2026
+Time: 2:30 PM
+Location: Smile Dental Care, 123 Main Street
+
+Please arrive 10 minutes early. If you need to reschedule, call us at (555) 123-4567.
+
+Thank you,
+Smile Dental Care",appointments@smiledental.com,Appointment Reminder - Nov 25,0,legitimate
+9,"URGENT SECURITY ALERT
+
+Your Bank of America account has been compromised! Unauthorized transactions detected.
+
+Amount: $2500 withdrawn
+Location: Unknown
+
+IMMEDIATE ACTION REQUIRED: Verify your identity and review transactions.
+
+Login here: http://bankofamerica-secure.ml/login
+
+Enter your:
+- Account number
+- Social Security Number
+- Online banking password
+- Security questions
+
+If you don't act within 1 HOUR, we will freeze your account and you won't be able to access your money!
+
+Bank of America Fraud Prevention",fraud-alert@boa-security.tk,FRAUD ALERT: Unauthorized Activity,1,phishing
+10,"Hi Professor Martinez,
+
+I wanted to follow up on my research proposal that I submitted last week. Do you have any feedback or suggestions?
+
+I'm particularly interested in exploring the machine learning approaches we discussed during office hours.
+
+Let me know when would be a good time to meet.
+
+Thanks,
+David",david.kim@university.edu,Research Proposal Follow-up,0,legitimate
+11,"Dear Student,
+
+Your university account requires immediate verification for security purposes.
+
+A suspicious login attempt was detected from off-campus. To protect your account, you must verify your identity.
+
+Click here to verify: http://university-portal-login.xyz/verify
+
+Enter your:
+- Student ID
+- Password
+- Date of birth
+
+Your account will be SUSPENDED if not verified within 6 hours, affecting your course access and grades.
+
+IT Services",security@university-accounts.info,URGENT: Account Verification Required,1,phishing
+12,"Hey Sarah,
+
+Are we still on for lunch tomorrow at 12:30? Let me know if you need to reschedule.
+
+Looking forward to catching up!
+
+Emma",emma.chen@email.com,Lunch tomorrow?,0,legitimate
+13,"FINAL NOTICE
+
+Your email account storage is 99% full. Your account will be closed in 24 hours.
+
+To increase your storage and prevent account deletion, verify your account immediately.
+
+Verify now: http://email-storage-increase.tk/verify
+
+Enter your current email password to upgrade your storage to 50GB for FREE.
+
+Failure to act will result in:
+- Permanent account deletion
+- Loss of all emails
+- Cannot be recovered
+
+Email Administrator",admin@email-system-alerts.com,FINAL WARNING: Account Will Be Deleted,1,phishing
+14,"Good afternoon,
+
+Your prescription for Lisinopril is ready for pickup at CVS Pharmacy (Store #4892).
+
+Prescription: Lisinopril 10mg
+Quantity: 30 tablets
+Ready: November 19, 2026
+
+Visit us at 456 Oak Avenue or call (555) 234-5678 with questions.
+
+CVS Pharmacy",notifications@cvs.com,Your Prescription is Ready,0,legitimate
+15,"Hello,
+
+We are updating our customer database. As a valued Apple customer, you need to confirm your Apple ID information.
+
+Your Apple ID will be locked if not confirmed within 48 hours.
+
+Confirm your Apple ID: http://apple-id-verify-secure.com/confirm
+
+Please provide:
+- Apple ID email and password
+- Credit card information
+- Security questions answers
+
+This is required for security purposes.
+
+Apple Support Team",support@apple-security-update.net,Apple ID Verification Required,1,phishing
+16,"Hi Rebecca,
+
+Thank you for your purchase! Your receipt is attached.
+
+Order date: November 18, 2026
+Order number: 7284910
+Total: $42.99
+
+If you have any questions about your order, reply to this email.
+
+Best regards,
+Bookstore Online",orders@bookstoreonline.com,Order Confirmation #7284910,0,legitimate
+17,"ATTENTION GMAIL USER!!!
+
+Your Gmail account is about to EXPIRE!
+
+Google is cleaning up inactive accounts. Your account has been flagged for deletion.
+
+To keep your account active, verify your information NOW:
+http://gmail-account-reactivation.tk/verify
+
+You must provide:
+- Gmail address
+- Current password
+- Phone number
+- Recovery email
+
+Act fast! Only 3 HOURS remaining before permanent deletion!
+
+You will lose:
+- All emails
+- Contacts
+- Photos
+- Documents
+
+Gmail Account Services",account-services@gmail-support.info,URGENT: Gmail Account Expiring,1,phishing
+18,"Hello,
+
+Your Uber trip receipt for November 18, 2026:
+
+Pickup: 123 Main St
+Dropoff: 789 Park Ave
+Distance: 4.2 miles
+Fare: $15.50
+
+Charged to Visa ending in 4242.
+
+Rate your driver: https://www.uber.com/rate/trip-8374629
+
+Thank you for riding with Uber!",receipts@uber.com,Your Tuesday trip with Uber,0,legitimate
+19,"Dear Online Shopper,
+
+CONGRATULATIONS! You've been selected for an exclusive Amazon Prime membership upgrade to PLATINUM level!
+
+This exclusive tier includes:
+- FREE shipping on EVERYTHING
+- 50% discount on all purchases
+- Priority customer service
+
+But first, we need to verify you're a real person and not a bot.
+
+Click here and enter your Amazon password: http://amazon-platinum-upgrade.ml/verify
+
+PLUS enter your credit card CVV for verification (we won't charge you).
+
+This exclusive offer expires in 12 hours!
+
+Amazon Prime Team",prime-upgrade@amazon-exclusive.tk,You've Been Selected for Platinum Membership!,1,phishing
+20,"Hi Mark,
+
+The document you requested is attached. Let me know if you need any changes.
+
+Also, don't forget about the meeting on Friday at 3pm.
+
+Best,
+Rachel",rachel.green@company.com,Document attached,0,legitimate
