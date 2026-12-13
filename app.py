@@ -226,8 +226,13 @@ def dashboard_page():
         to use based on the information available in each email.
         """)
 
-        if st.button("Start New Investigation", icon=":material/search:", type="primary", use_container_width=True):
-            st.switch_page("pages/1_Email_Investigation.py") if hasattr(st, 'switch_page') else st.info("Navigate to 'Email Investigation' page")
+        st.button(
+            "Start New Investigation",
+            icon=":material/search:",
+            type="primary",
+            use_container_width=True,
+            on_click=lambda: st.session_state.update(nav_page="Email Investigation"),
+        )
 
     with col2:
         st.subheader(":material/settings: System Info")
@@ -751,7 +756,8 @@ def main():
     page = st.sidebar.radio(
         "Go to:",
         list(nav_labels.keys()),
-        format_func=lambda p: nav_labels[p]
+        format_func=lambda p: nav_labels[p],
+        key="nav_page",
     )
 
     st.sidebar.markdown("---")
