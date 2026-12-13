@@ -378,13 +378,14 @@ class PhishingInvestigationAgent:
             recommendations=recommendations,
             investigation_trace=state.investigation_steps,
             limitations=limitations,
-            details={
+           details={
                 'email_length': len(state.email_text),
                 'url_count': len(state.urls),
                 'has_sender': bool(state.sender),
                 'has_subject': bool(state.subject),
                 'tools_used': [step.value for step in state.completed_steps],
                 'sender_domain': state.sender_domain,
+                'component_scores': risk_assessment['component_scores'],
             }
         )
 

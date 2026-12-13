@@ -18,11 +18,32 @@ from src.agent import PhishingInvestigationAgent, InvestigationReport
 from src.explainer import ExplainerEngine
 from src.recommendations import RecommendationEngine
 from src.utils import truncate_text
+from src.report_export import component_rows, build_pdf_report, build_text_report
+import json
+
+HISTORY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "investigation_history.json")
+
+
+def load_history():
+    """Load saved investigation history from disk (empty list if none)."""
+    try:
+        with open(HISTORY_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return []
+
+
+def save_history(history):
+    """Save investigation history to disk (only simple fields, no report objects)."""
+    keep = [{k: inv[k] for k in ("timestamp", "risk_level", "risk_score", "indicators")}
+            for inv in history]
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(keep, f, indent=2)
 
 # Page configuration
 st.set_page_config(
     page_title="AI Phishing Investigation Agent",
-    page_icon="🛡️",
+    page_icon=":material/shield:",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -77,7 +98,7 @@ st.markdown("""
 
 # Initialize session state
 if 'investigation_history' not in st.session_state:
-    st.session_state.investigation_history = []
+    st.session_state.investigation_history = load_history()
 
 if 'agent' not in st.session_state:
     st.session_state.agent = PhishingInvestigationAgent()
@@ -93,19 +114,19 @@ if 'recommender' not in st.session_state:
 def render_risk_badge(risk_level: str, risk_score: float):
     """Render risk level badge."""
     if risk_level == "HIGH":
-        st.markdown(f'<div class="risk-high">⚠️ HIGH RISK (Score: {risk_score:.1f}/100)</div>',
+        st.markdown(f'<div class="risk-high">HIGH RISK (Score: {risk_score:.1f}/100)</div>',
                    unsafe_allow_html=True)
     elif risk_level == "MEDIUM":
-        st.markdown(f'<div class="risk-medium">⚡ MEDIUM RISK (Score: {risk_score:.1f}/100)</div>',
+        st.markdown(f'<div class="risk-medium">MEDIUM RISK (Score: {risk_score:.1f}/100)</div>',
                    unsafe_allow_html=True)
     else:
-        st.markdown(f'<div class="risk-low">✓ LOW RISK (Score: {risk_score:.1f}/100)</div>',
+        st.markdown(f'<div class="risk-low">LOW RISK (Score: {risk_score:.1f}/100)</div>',
                    unsafe_allow_html=True)
 
 
 def render_investigation_trace(report: InvestigationReport):
     """Render the agent's investigation decision trace."""
-    st.subheader("🔍 Investigation Trace")
+    st.subheader(":material/account_tree: Investigation Trace")
     st.write("The agent decided which tools to use based on available information:")
 
     for step in report.investigation_trace:
@@ -118,14 +139,14 @@ def render_investigation_trace(report: InvestigationReport):
 
 def render_indicators_evidence(report: InvestigationReport):
     """Render indicators and evidence."""
-    st.subheader("⚠️ Detected Warning Signs")
+    st.subheader(":material/warning: Detected Warning Signs")
 
     if not report.indicators:
         st.success("No significant phishing indicators detected.")
         return
 
     for indicator in report.indicators:
-        st.markdown(f'<div class="indicator-box">🔸 <strong>{indicator}</strong></div>',
+        st.markdown(f'<div class="indicator-box"><strong>{indicator}</strong></div>',
                    unsafe_allow_html=True)
 
         # Show evidence if available
@@ -142,12 +163,13 @@ def render_indicators_evidence(report: InvestigationReport):
 
 def render_recommendations(report: InvestigationReport):
     """Render safety recommendations."""
-    st.subheader("🛡️ Safety Recommendations")
+    st.subheader(":material/health_and_safety: Safety Recommendations")
 
-    for i, recommendation in enumerate(report.recommendations, 1):
-        if recommendation.startswith("🚫") or recommendation.startswith("⚠️"):
+    for recommendation in report.recommendations:
+        text = recommendation.lower()
+        if text.startswith(("do not", "exercise")) or "never" in text or "high risk" in text:
             st.error(recommendation)
-        elif recommendation.startswith("✓"):
+        elif "appears relatively safe" in text or text.startswith("low risk") or "no significant" in text:
             st.success(recommendation)
         else:
             st.info(recommendation)
@@ -155,7 +177,7 @@ def render_recommendations(report: InvestigationReport):
 
 def dashboard_page():
     """Main dashboard page."""
-    st.markdown('<h1 class="main-header">🛡️ AI Phishing Investigation Agent</h1>',
+    st.markdown('<h1 class="main-header">AI Phishing Investigation Agent</h1>',
                unsafe_allow_html=True)
     st.markdown("**An Educational Tool for Detecting Phishing Emails**")
 
@@ -190,7 +212,7 @@ def dashboard_page():
     col1, col2 = st.columns([2, 1])
 
     with col1:
-        st.subheader("🚀 Get Started")
+        st.subheader(":material/rocket_launch: Get Started")
         st.write("""
         This AI agent helps you investigate suspicious emails by:
 
@@ -204,30 +226,31 @@ def dashboard_page():
         to use based on the information available in each email.
         """)
 
-        if st.button("🔍 Start New Investigation", type="primary", use_container_width=True):
+        if st.button("Start New Investigation", icon=":material/search:", type="primary", use_container_width=True):
             st.switch_page("pages/1_Email_Investigation.py") if hasattr(st, 'switch_page') else st.info("Navigate to 'Email Investigation' page")
 
     with col2:
-        st.subheader("📊 System Info")
-        st.info(f"""
-        **Agent Type:** Goal-Based
-        **Analysis Tools:** 3
-        **Risk Levels:** 3
-        **LLM Enhanced:** {'Yes' if st.session_state.explainer.use_llm else 'No'}
-        """)
+        st.subheader(":material/settings: System Info")
+        llm_status = 'Yes' if st.session_state.explainer.use_llm else 'No'
+        st.info(
+            "**Agent Type:** Goal-Based  \n"
+            "**Analysis Tools:** 3  \n"
+            "**Risk Levels:** 3  \n"
+            f"**LLM Enhanced:** {llm_status}"
+        )
 
-        st.subheader("🎯 Key Features")
-        st.success("""
-        ✓ Real-time analysis
-        ✓ Evidence-based
-        ✓ Explainable AI
-        ✓ Educational focus
-        """)
+        st.subheader(":material/verified: Key Features")
+        st.success(
+            ":material/check: Real-time analysis  \n"
+            ":material/check: Evidence-based  \n"
+            ":material/check: Explainable AI  \n"
+            ":material/check: Educational focus"
+        )
 
     # Recent investigations
     if st.session_state.investigation_history:
         st.markdown("---")
-        st.subheader("📝 Recent Investigations")
+        st.subheader(":material/list_alt: Recent Investigations")
 
         recent_df = pd.DataFrame([
             {
@@ -244,7 +267,7 @@ def dashboard_page():
 
 def investigation_page():
     """Email investigation page."""
-    st.markdown('<h1 class="main-header">🔍 Email Investigation</h1>',
+    st.markdown('<h1 class="main-header">Email Investigation</h1>',
                unsafe_allow_html=True)
 
     # Load sample emails
@@ -255,10 +278,10 @@ def investigation_page():
         samples_available = False
 
     # Tabs for input method
-    tab1, tab2 = st.tabs(["📝 Manual Input", "📋 Load Sample"])
+    tab1, tab2 = st.tabs([":material/edit_note: Manual Input", ":material/folder_open: Load Sample"])
 
     with tab1:
-        st.subheader("Enter Email Information")
+        st.subheader(":material/mail: Enter Email Information")
 
         col1, col2 = st.columns([2, 1])
 
@@ -276,7 +299,7 @@ def investigation_page():
             placeholder="Paste the email content here...\n\nThe agent will analyze:\n- Language patterns\n- Urgency and threats\n- Credential requests\n- URLs (if present)\n- Sender patterns (if provided)"
         )
 
-        if st.button("🔍 Investigate Email", type="primary", use_container_width=True):
+        if st.button("Investigate Email", icon=":material/search:", type="primary", use_container_width=True):
             if not email_text or len(email_text.strip()) < 10:
                 st.error("Please enter email content (at least 10 characters)")
             else:
@@ -284,7 +307,7 @@ def investigation_page():
 
     with tab2:
         if samples_available:
-            st.subheader("Load Sample Email")
+            st.subheader(":material/folder_open: Load Sample Email")
 
             # Filter options
             col1, col2 = st.columns(2)
@@ -320,11 +343,11 @@ def investigation_page():
                            disabled=True)
 
                 if sample_row['label'] == 1:
-                    st.warning(f"⚠️ This is a **{sample_row['category']}** example from training data")
+                    st.warning(f"This is a **{sample_row['category']}** example from training data")
                 else:
-                    st.success(f"✓ This is a **{sample_row['category']}** example from training data")
+                    st.success(f"This is a **{sample_row['category']}** example from training data")
 
-                if st.button("🔍 Investigate This Sample", type="primary"):
+                if st.button("Investigate This Sample", icon=":material/search:", type="primary"):
                     investigate_email(
                         sample_row['email_text'],
                         sample_row['sender'],
@@ -333,29 +356,109 @@ def investigation_page():
         else:
             st.warning("Sample emails not available. Use manual input instead.")
 
+    if st.session_state.get('last_result'):
+        display_results(st.session_state.last_result)
+
 
 def investigate_email(email_text: str, sender: str, subject: str):
-    """Run investigation and display results."""
+    """Run investigation and store the result (it is displayed by display_results)."""
 
-    with st.spinner("🤖 AI Agent is investigating the email..."):
+    with st.spinner("AI Agent is investigating the email..."):
         # Run investigation
         report = st.session_state.agent.investigate(email_text, sender, subject)
+        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
         # Store in history
         st.session_state.investigation_history.append({
-            'timestamp': datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            'timestamp': timestamp,
             'risk_level': report.risk_level,
             'risk_score': report.risk_score,
             'indicators': report.indicators,
             'report': report
         })
+        save_history(st.session_state.investigation_history)
 
-    st.success("✅ Investigation Complete!")
+        # Keep the latest result so it stays visible after button clicks (e.g. downloads)
+        st.session_state.last_result = {
+            'report': report,
+            'timestamp': timestamp,
+            'sender': sender,
+            'subject': subject,
+            'email_text': email_text,
+        }
+
+
+def render_score_breakdown(report: InvestigationReport):
+    """Show how the three components add up to the overall risk score."""
+    rows = component_rows(report)
+    if not report.details.get('component_scores'):
+        return
+
+    st.subheader(":material/bar_chart: Score Breakdown")
+    st.caption("Overall score = Email content x 40% + Links x 35% + Sender x 25%. "
+               "The bar shows how many points each part added.")
+
+    colors = {'email_content': '#1f77b4', 'urls': '#ff7f0e', 'sender': '#9467bd'}
+    fig = go.Figure()
+    for r in rows:
+        fig.add_trace(go.Bar(
+            y=['Risk score'], x=[r['points']], name=r['label'], orientation='h',
+            marker_color=colors[r['key']],
+            text=[f"{r['points']:.1f}"], textposition='inside',
+            hovertemplate=f"{r['label']}: {r['points']:.1f} points<extra></extra>"
+        ))
+    fig.add_vline(x=30, line_dash="dash", line_color="orange", annotation_text="Medium (30)")
+    fig.add_vline(x=65, line_dash="dash", line_color="red", annotation_text="High (65)")
+    fig.update_layout(barmode='stack', height=220, xaxis=dict(range=[0, 100], title="Points"),
+                      yaxis=dict(visible=False), margin=dict(l=20, r=20, t=40, b=40),
+                      legend=dict(orientation='h', y=-0.45))
+    st.plotly_chart(fig, use_container_width=True)
+
+    table = "| Component | Score (0-100) | Weight | Points added |\n|---|---|---|---|\n"
+    for r in rows:
+        note = f" ({r['note']})" if r['note'] else ""
+        table += f"| {r['label']}{note} | {r['score']:.1f} | {r['weight']:.0%} | {r['points']:.1f} |\n"
+    st.markdown(table)
+
+
+def render_downloads(result):
+    """Download buttons for the investigation report (PDF and TXT)."""
+    st.subheader(":material/download: Download Report")
+    include_text = st.checkbox("Include the email text in the report", value=False,
+                               help="Leave off if the email contains personal information.")
+    email_text = result['email_text'] if include_text else None
+    stamp = result['timestamp'].replace(' ', '_').replace(':', '-')
+
+    text_report = build_text_report(result['report'], result['timestamp'],
+                                    result['sender'], result['subject'], email_text)
+    try:
+        pdf_report = build_pdf_report(result['report'], result['timestamp'],
+                                      result['sender'], result['subject'], email_text)
+    except Exception:
+        pdf_report = None
+
+    col1, col2 = st.columns(2)
+    with col1:
+        if pdf_report:
+            st.download_button("Download report (PDF)", icon=":material/picture_as_pdf:", data=pdf_report,
+                               file_name=f"phishing_report_{stamp}.pdf", mime="application/pdf")
+        else:
+            st.caption("PDF export needs the fpdf2 package: pip install fpdf2")
+    with col2:
+        st.download_button("Download report (TXT)", icon=":material/description:", data=text_report,
+                           file_name=f"phishing_report_{stamp}.txt", mime="text/plain")
+
+
+def display_results(result):
+    """Display the latest investigation result."""
+    report = result['report']
+
+    st.success("Investigation Complete!", icon=":material/check_circle:")
 
     st.markdown("---")
 
     # Display results
-    st.subheader("📊 Risk Assessment")
+    st.subheader(":material/speed: Risk Assessment")
 
     col1, col2 = st.columns([2, 1])
 
@@ -388,11 +491,13 @@ def investigate_email(email_text: str, sender: str, subject: str):
         fig.update_layout(height=250, margin=dict(l=20, r=20, t=40, b=20))
         st.plotly_chart(fig, use_container_width=True)
 
+    render_score_breakdown(report)
+
     st.markdown("---")
 
     # Tabs for detailed results
-    tab1, tab2, tab3, tab4 = st.tabs(["⚠️ Indicators", "🔍 Investigation Trace",
-                                       "🛡️ Recommendations", "ℹ️ Details"])
+    tab1, tab2, tab3, tab4 = st.tabs([":material/warning: Indicators", ":material/account_tree: Investigation Trace",
+                                       ":material/health_and_safety: Recommendations", ":material/info: Details"])
 
     with tab1:
         render_indicators_evidence(report)
@@ -404,7 +509,7 @@ def investigate_email(email_text: str, sender: str, subject: str):
         render_recommendations(report)
 
     with tab4:
-        st.subheader("📋 Investigation Details")
+        st.subheader(":material/fact_check: Investigation Details")
 
         col1, col2 = st.columns(2)
 
@@ -419,19 +524,22 @@ def investigate_email(email_text: str, sender: str, subject: str):
             st.metric("Has Sender Info", "Yes" if report.details.get('has_sender') else "No")
 
         if report.limitations:
-            st.subheader("⚠️ Limitations")
+            st.subheader(":material/error: Limitations")
             for limitation in report.limitations:
                 st.warning(limitation)
 
         # Educational explanation
-        st.subheader("📚 Educational Explanation")
+        st.subheader(":material/school: Educational Explanation")
         edu_explanation = st.session_state.explainer.explain_for_education(report)
         st.info(edu_explanation)
+
+    st.markdown("---")
+    render_downloads(result)
 
 
 def history_page():
     """Investigation history page."""
-    st.markdown('<h1 class="main-header">📜 Investigation History</h1>',
+    st.markdown('<h1 class="main-header">Investigation History</h1>',
                unsafe_allow_html=True)
 
     if not st.session_state.investigation_history:
@@ -479,7 +587,7 @@ def history_page():
         st.plotly_chart(fig, use_container_width=True)
 
     # Detailed history table
-    st.subheader("📋 Detailed History")
+    st.subheader(":material/table_chart: Detailed History")
 
     history_df = pd.DataFrame([
         {
@@ -495,19 +603,29 @@ def history_page():
     st.dataframe(history_df, use_container_width=True, hide_index=True)
 
     # Clear history button
-    if st.button("🗑️ Clear History", type="secondary"):
-        if st.confirm("Are you sure you want to clear all investigation history?"):
+    if st.button("Clear History", icon=":material/delete:", type="secondary"):
+        st.session_state.confirm_clear = True
+
+    if st.session_state.get("confirm_clear"):
+        st.warning("Are you sure you want to clear all investigation history?")
+        col_yes, col_no, _ = st.columns([1, 1, 4])
+        if col_yes.button("Yes, clear"):
             st.session_state.investigation_history = []
+            save_history([])
+            st.session_state.confirm_clear = False
+            st.rerun()
+        if col_no.button("Cancel"):
+            st.session_state.confirm_clear = False
             st.rerun()
 
 
 def about_page():
     """About the AI agent page."""
-    st.markdown('<h1 class="main-header">ℹ️ About the AI Agent</h1>',
+    st.markdown('<h1 class="main-header">About the AI Agent</h1>',
                unsafe_allow_html=True)
 
     st.markdown("""
-    ## 🤖 Goal-Based AI Architecture
+    ## Goal-Based AI Architecture
 
     This system implements a **goal-based AI agent** that dynamically selects investigation tools
     based on the email's characteristics.
@@ -539,7 +657,7 @@ def about_page():
     - Pattern recognition (regex, NLP)
     - Feature extraction
 
-    ### 🎯 How the Agent Decides
+    ### How the Agent Decides
 
     The agent doesn't blindly run every check. Instead, it:
 
@@ -554,7 +672,7 @@ def about_page():
     5. **Aggregates** evidence from all checks
     6. **Generates** risk assessment with recommendations
 
-    ### 🔧 Investigation Tools
+    ### Investigation Tools
 
     **1. Email Content Analyzer**
     - Detects urgency and time pressure
@@ -576,7 +694,7 @@ def about_page():
     - Checks for domain mismatches
     - Identifies free email providers claiming official status
 
-    ### 📊 Risk Scoring System
+    ### Risk Scoring System
 
     **Transparent Scoring:**
     - Email Content: 40% weight
@@ -588,7 +706,7 @@ def about_page():
     - **MEDIUM:** 30-64 points (Suspicious, verify)
     - **HIGH:** 65-100 points (Likely phishing)
 
-    ### 🎓 Educational Purpose
+    ### Educational Purpose
 
     This tool is designed for education, helping users:
     - Understand common phishing tactics
@@ -596,7 +714,7 @@ def about_page():
     - Make informed decisions about email safety
     - Practice critical thinking about suspicious emails
 
-    ### ⚠️ Limitations
+    ### Limitations
 
     - Analysis based on content patterns only
     - Cannot verify actual sender identity
@@ -604,7 +722,7 @@ def about_page():
     - Some sophisticated attacks may not be detected
     - Should not be the only security measure
 
-    ### 👥 Project Team
+    ### Project Team
 
     - Pullanhiodan Sreerag
     - Benny Jerit
@@ -622,15 +740,22 @@ def main():
     """Main application."""
 
     # Sidebar navigation
-    st.sidebar.title("🛡️ Navigation")
+    st.sidebar.title(":material/shield: Navigation")
 
+    nav_labels = {
+        "Dashboard": ":material/dashboard: Dashboard",
+        "Email Investigation": ":material/manage_search: Email Investigation",
+        "History": ":material/history: History",
+        "About": ":material/info: About",
+    }
     page = st.sidebar.radio(
         "Go to:",
-        ["🏠 Dashboard", "🔍 Email Investigation", "📜 History", "ℹ️ About"]
+        list(nav_labels.keys()),
+        format_func=lambda p: nav_labels[p]
     )
 
     st.sidebar.markdown("---")
-    st.sidebar.subheader("📊 Quick Stats")
+    st.sidebar.subheader(":material/bar_chart: Quick Stats")
     st.sidebar.metric("Investigations", len(st.session_state.investigation_history))
 
     if st.session_state.investigation_history:
@@ -639,7 +764,7 @@ def main():
 
     st.sidebar.markdown("---")
     st.sidebar.info("""
-    **🎓 Educational Tool**
+    **:material/school: Educational Tool**
 
     This AI agent helps identify
     phishing emails using
@@ -651,13 +776,13 @@ def main():
     """)
 
     # Route to selected page
-    if page == "🏠 Dashboard":
+    if page == "Dashboard":
         dashboard_page()
-    elif page == "🔍 Email Investigation":
+    elif page == "Email Investigation":
         investigation_page()
-    elif page == "📜 History":
+    elif page == "History":
         history_page()
-    elif page == "ℹ️ About":
+    elif page == "About":
         about_page()
 
 
